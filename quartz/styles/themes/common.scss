@@ -1,0 +1,394 @@
+// 두 테마가 함께 쓰는 배치
+//
+// 색·글꼴·크기는 여기 두지 않고, 각 테마 파일(crt.scss, lofi.scss)이 --w-… 값으로 정한다.
+
+$content-width: 760px; // 화면 가운데 글 영역의 폭
+
+html {
+  background-color: var(--light);
+  scrollbar-color: var(--lightgray) var(--light);
+}
+
+body {
+  font-family: var(--w-font);
+  font-size: var(--w-size);
+}
+
+// ── 한 줄 배치: 위에서부터 제목·검색 → 본문 → 목록 ──
+.page[data-frame="default"] {
+  box-sizing: border-box;
+  max-width: $content-width + 32px;
+  padding: 40px 16px 64px;
+
+  > #quartz-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "grid-sidebar-left" "grid-header" "grid-center" "grid-footer";
+    gap: 0;
+    box-sizing: border-box;
+    min-height: calc(100vh - 104px);
+    align-content: start;
+    padding: 32px var(--w-box-padding) 40px;
+    border: var(--w-box-border);
+
+    .sidebar.left {
+      z-index: auto;
+      position: static;
+      height: auto;
+      flex-flow: row wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding: 0;
+
+      > * {
+        flex: 0 1 auto;
+      }
+    }
+
+    .sidebar.right {
+      display: none;
+    }
+
+    .page-header,
+    .page-footer {
+      margin: 0;
+    }
+
+    .page-header {
+      margin-top: 32px;
+    }
+
+    .center {
+      min-width: 0;
+      margin: 0;
+    }
+
+    footer {
+      min-width: 0;
+      margin: 40px 0 0;
+    }
+  }
+}
+
+.page-title {
+  margin: 0;
+  font: 400 var(--w-site-size) / var(--w-site-line) var(--w-title-font);
+
+  a {
+    color: var(--dark);
+  }
+}
+
+// ── 글자 ──
+body,
+.page,
+.popover {
+  :is(h1, h2, h3, h4, h5, h6, strong, b, th, a, button, input) {
+    font-family: inherit;
+    font-weight: 400;
+  }
+
+  // 제목 글꼴
+  :is(.page-title, .article-title, article h1, article h2, article h3),
+  :is(.recent-notes h3, .section-ul h2) {
+    font-family: var(--w-title-font);
+    font-weight: var(--w-title-weight);
+
+    a {
+      font-family: inherit;
+      font-weight: inherit;
+    }
+  }
+
+  :is(strong, b) {
+    color: var(--w-strong);
+    font-weight: var(--w-strong-weight);
+  }
+
+  :is(p, li, tbody) {
+    line-height: var(--w-line);
+  }
+
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+
+  a.internal {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    line-height: inherit;
+  }
+
+  a:has(img),
+  .page-title a,
+  .breadcrumb-container a,
+  .recent-notes a:not(:hover, :focus-visible),
+  .section-ul a:not(:hover, :focus-visible),
+  .result-card,
+  .result-card *,
+  :is(h1, h2, h3, h4, h5, h6) > a[role="anchor"] {
+    text-decoration: none;
+  }
+
+  // 한글은 낱말 중간에서 줄이 끊기지 않게 한다.
+  :is(p, li, h1, h2, h3, h4, h5, h6) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--dark);
+  outline-offset: 3px;
+}
+
+.article-title {
+  margin: 0;
+  color: var(--dark);
+  font-size: var(--w-title-size);
+  line-height: var(--w-title-line);
+}
+
+article {
+  h1 {
+    font-size: var(--w-title-size);
+    line-height: var(--w-title-line);
+  }
+
+  h2 {
+    font-size: var(--w-h2-size);
+    line-height: var(--w-h2-line);
+  }
+
+  h3 {
+    font-size: var(--w-h3-size);
+    line-height: var(--w-line);
+  }
+
+  :is(h4, h5, h6) {
+    font-size: var(--w-size);
+    line-height: var(--w-line);
+  }
+}
+
+.content-meta,
+.breadcrumb-container {
+  margin: 0 0 8px;
+  color: var(--gray);
+  font-size: var(--w-small);
+  line-height: 24px;
+
+  :is(p, a, time) {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+}
+
+.content-meta {
+  margin: 4px 0 24px;
+}
+
+// ── 사진·동영상 ── 테두리와 효과는 테마가 덧그리는 것이라 사진 파일은 그대로다.
+.photo {
+  position: relative;
+  z-index: 2;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 24px auto;
+  border: var(--w-photo-border);
+
+  img {
+    display: block;
+    height: auto;
+    margin: 0;
+    border-radius: var(--w-photo-radius);
+    content-visibility: visible;
+  }
+}
+
+video,
+audio,
+.external-embed.youtube,
+iframe.pdf {
+  border-radius: var(--w-photo-radius);
+}
+
+// ── 코드·인용·구분선 ──
+pre,
+code,
+figure[data-rehype-pretty-code-figure] > [data-rehype-pretty-code-title] {
+  border-radius: var(--w-radius);
+  background-color: var(--w-code-background);
+}
+
+blockquote,
+.callout {
+  border-radius: 0;
+}
+
+hr {
+  height: 0;
+  margin: 32px 0;
+  border-top: var(--w-rule);
+  background: none;
+}
+
+#quartz-body .center > hr {
+  margin: 40px 0 24px;
+}
+
+// ── 글 아래: 태그와 최근 글 ──
+.page-footer > .tags {
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.tags .tag-link,
+a.internal.tag-link {
+  color: var(--gray);
+  font-size: var(--w-tag);
+  text-decoration: none;
+}
+
+.page-footer .recent-notes {
+  > h3 {
+    margin: 0 0 8px;
+    color: var(--gray);
+    font-size: var(--w-list-size);
+    line-height: 32px;
+  }
+
+  > ul.recent-ul {
+    margin: 0;
+    padding: 0;
+  }
+
+  li.recent-li {
+    margin: 0;
+
+    .section {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .desc {
+      min-width: 0;
+    }
+
+    .desc > h3 {
+      margin: 0;
+      font-size: var(--w-list-size);
+      line-height: 36px;
+    }
+
+    .meta {
+      flex: none;
+      margin: 0;
+      color: var(--gray);
+      font-size: var(--w-small);
+      opacity: 1;
+    }
+
+    // 휴대전화에서는 날짜를 제목 아래로 내린다.
+    @media (max-width: 600px) {
+      margin-bottom: 12px;
+
+      .section {
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .desc > h3 {
+        line-height: 28px;
+      }
+
+      .meta {
+        line-height: 20px;
+      }
+    }
+  }
+}
+
+.page-listing .section-ul {
+  padding: 0;
+
+  .section .meta {
+    color: var(--gray);
+    font-size: var(--w-small);
+    opacity: 1;
+  }
+
+  .section .desc > h2 {
+    font-size: var(--w-list-size);
+    line-height: 36px;
+  }
+}
+
+#quartz-body footer {
+  color: var(--gray);
+  font-size: var(--w-small);
+  opacity: 1;
+
+  :is(p, a) {
+    margin: 0;
+    color: inherit;
+  }
+
+  ul {
+    display: none;
+  }
+}
+
+// ── 검색 ──
+.search {
+  > .search-button {
+    height: 44px;
+    border: 2px solid var(--lightgray);
+    border-radius: var(--w-radius);
+
+    > p {
+      font-size: var(--w-tag);
+    }
+  }
+
+  // 뒤 화면을 흐리게 하는 대신 배경색으로 덮는다.
+  > .search-container {
+    background-color: color-mix(in srgb, var(--light) 85%, transparent);
+    backdrop-filter: none;
+
+    > .search-space {
+      > .search-prompt > input,
+      > .search-prompt > .search-layout,
+      > .search-preview {
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  }
+}
+
+.search .search-layout .highlight,
+.search .search-preview > .preview-container .highlight {
+  border-radius: 0;
+  background: var(--textHighlight);
+  color: var(--w-strong);
+}
+
+.popover > .popover-inner {
+  border: 2px solid var(--lightgray);
+  border-radius: 0;
+  background-color: var(--light);
+  box-shadow: none;
+  font-family: inherit;
+}

@@ -60,7 +60,7 @@ plugins:
     enabled: true
     options:
       theme:
-        light: github-dark
+        light: github-light
         dark: github-dark
     order: 60
   - source: "@quartz-community/obsidian-flavored-markdown"
@@ -239,7 +239,7 @@ plugins:
   - source: "@quartz-community/recent-notes"
     enabled: true
     options:
-      title: 'c:\weeklog> dir'
+      title: 최근 글
       limit: 10
       showTags: false
       hideTagPages: true

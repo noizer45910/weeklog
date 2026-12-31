@@ -1,2 +1,4 @@
-// 블로그 전체에 입힐 테마. 테마를 바꿀 때는 아래 한 줄만 고친다.
+// 두 테마를 모두 실어 두고, 어느 쪽으로 보일지는 weeklog.yaml 과 글의 theme 속성이 정한다.
+@use "./themes/common";
 @use "./themes/crt";
+@use "./themes/lofi";

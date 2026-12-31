@@ -1,0 +1,128 @@
+// LowFi 테마 — 종이 질감, 청록색 글자, 둥근 사진
+
+@use "sass:list";
+@use "sass:map";
+
+// ── 조절하는 값 ──────────────────────────────
+// 글 제목 글꼴: 고운바탕 또는 고운돋움(본문과 같은 글꼴)
+$title: "고운바탕";
+$text-size: 17px; // 본문 글자 크기
+$line-height: 32px; // 본문 줄 간격
+$paper: #e9debe; // 종이색
+$ink: #316460; // 글자색
+$photo-radius: 20px; // 사진 모서리 둥글기
+// ─────────────────────────────────────────────
+
+// 이름: (글꼴, 굵기)
+$fonts: (
+  "고운바탕": (
+    '"Gowun Batang"',
+    700,
+  ),
+  "고운돋움": (
+    '"Josefin Sans", "Gowun Dodum"',
+    400,
+  ),
+);
+
+@if not map.has-key($fonts, $title) {
+  @error "lofi.scss 의 $title 은 고운바탕이나 고운돋움이어야 합니다: #{$title}";
+}
+
+$title-family: list.nth(map.get($fonts, $title), 1);
+$title-weight: list.nth(map.get($fonts, $title), 2);
+
+$latin:
+  U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+
+@mixin face($name, $file, $weight: 400, $range: null) {
+  @font-face {
+    font-family: $name;
+    src: url("static/fonts/#{$file}.woff2") format("woff2");
+    font-weight: $weight;
+    font-display: swap;
+    unicode-range: $range;
+  }
+}
+
+// 브라우저는 화면에 실제로 쓰인 글꼴만 내려받는다.
+@include face("Amatic SC", "AmaticSC-Bold", 700, $latin);
+@include face("Josefin Sans", "JosefinSans", 400, $latin);
+@include face("Gowun Dodum", "GowunDodum");
+@include face("Gowun Batang", "GowunBatang-Bold", 700);
+@include face("Gowun Batang", "GowunBatang-Bold-Latin", 700, $latin);
+
+// quartz.ts 가 페이지마다 적어 두는 테마 이름을 보고 적용한다.
+html:has(meta[name="weeklog-theme"][content="lofi"]) {
+  color-scheme: light;
+
+  --light: #{$paper};
+  --lightgray: #c9bc95;
+  --gray: #{$ink};
+  --darkgray: #{$ink};
+  --dark: #{$ink};
+  --secondary: #{$ink};
+  --tertiary: #{$ink};
+  --highlight: rgb(49 100 96 / 0.12);
+  --textHighlight: rgb(214 160 60 / 0.45);
+
+  --w-font: "Josefin Sans", "Gowun Dodum", sans-serif;
+  --w-title-font: #{$title-family}, "Gowun Dodum", serif;
+  --w-title-weight: #{$title-weight};
+  --codeFont: ui-monospace, "Consolas", "Gowun Dodum", monospace;
+  --bodyFont: var(--w-font);
+  --headerFont: var(--w-title-font);
+  --w-size: #{$text-size};
+  --w-line: #{$line-height};
+  --w-small: 14px;
+  --w-tag: 15px;
+  --w-site-size: 48px;
+  --w-site-line: 64px;
+  --w-title-size: 28px;
+  --w-title-line: 42px;
+  --w-h2-size: 22px;
+  --w-h2-line: 36px;
+  --w-h3-size: 18px;
+  --w-list-size: 18px;
+  --w-strong: #{$ink};
+  --w-strong-weight: 700;
+  --w-box-border: none;
+  --w-box-padding: clamp(4px, 4vw, 40px);
+  --w-photo-border: none;
+  --w-photo-radius: #{$photo-radius};
+  --w-radius: 10px;
+  --w-rule: 1px solid var(--lightgray);
+  --w-code-background: rgb(255 252 240 / 0.55);
+
+  background-image: url("static/paper.png");
+  background-size: 260px;
+
+  body {
+    background-color: transparent;
+  }
+
+  // 블로그 이름은 원본 테마처럼 손글씨체로 둔다.
+  .page-title,
+  .page-title a {
+    font-family:
+      "Amatic SC",
+      #{$title-family},
+      cursive;
+    font-weight: 700;
+  }
+
+  // 원본 테마처럼 링크에 마우스를 올리면 밑줄이 사라진다.
+  :is(article, footer) a:hover {
+    text-decoration: none;
+  }
+
+  .popover > .popover-inner {
+    background-image: url("static/paper.png");
+    background-size: 260px;
+  }
+
+  code[data-theme*=" "],
+  code[data-theme*=" "] span {
+    color: var(--shiki-light);
+  }
+}
