@@ -1,6 +1,5 @@
 ---
-title: Welcome to Quartz
+title: weeklog
 ---
 
-This is a blank Quartz installation.
-See the [documentation](https://quartz.jzhao.xyz) for how to get started.
+일주일에 한 장, 한 편.

@@ -1,0 +1,442 @@
+// 녹색 CRT 테마
+//
+// 자주 바꿀 만한 값은 아래 "조절하는 값"에 모아 두었다. 색은 quartz.config.yaml 의
+// theme.colors 에 있다. 사진의 주사선 진하기(--scanline)는 quartz.ts 가 글의 scanline 속성에서 읽는다.
+
+// ── 조절하는 값 ──────────────────────────────
+$content-width: 760px; // 화면 가운데 상자의 폭
+$text-size: 16px; // 본문 글자 크기
+$line-height: 32px; // 본문 줄 간격
+$text-scanline: 10%; // 글자를 포함한 화면 전체의 주사선 진하기 (사진 제외)
+$scan-gap: 2px; // 주사선 사이의 밝은 줄
+$scan-line: 2px; // 주사선 굵기
+// ─────────────────────────────────────────────
+
+@mixin scanlines($strength) {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent $scan-gap,
+    rgb(0 0 0 / #{$strength}) $scan-gap,
+    rgb(0 0 0 / #{$strength}) $scan-gap + $scan-line
+  );
+}
+
+@font-face {
+  font-family: "Galmuri11";
+  src: url("static/fonts/Galmuri11.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background-color: var(--light);
+  scrollbar-color: var(--lightgray) var(--light);
+}
+
+body {
+  font-family: "Galmuri11", monospace;
+  font-size: $text-size;
+
+  // 화면 전체를 덮는 주사선. 사진은 이 층 위에 놓여 제 주사선만 받는다.
+  &::after {
+    @include scanlines($text-scanline);
+    position: fixed;
+  }
+
+  @media print {
+    &::after {
+      display: none;
+    }
+  }
+}
+
+// ── 한 줄 배치: 위에서부터 제목·검색 → 본문 → 목록 ──
+.page[data-frame="default"] {
+  box-sizing: border-box;
+  max-width: $content-width + 32px;
+  padding: 40px 16px 64px;
+
+  > #quartz-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "grid-sidebar-left" "grid-header" "grid-center" "grid-footer";
+    gap: 0;
+    box-sizing: border-box;
+    min-height: calc(100vh - 104px);
+    align-content: start;
+    padding: 32px clamp(18px, 6vw, 60px) 40px;
+    border: 2px solid var(--lightgray);
+
+    .sidebar.left {
+      z-index: auto;
+      position: static;
+      height: auto;
+      flex-flow: row wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding: 0;
+
+      > * {
+        flex: 0 1 auto;
+      }
+    }
+
+    .sidebar.right {
+      display: none;
+    }
+
+    .page-header,
+    .page-footer {
+      margin: 0;
+    }
+
+    .page-header {
+      margin-top: 32px;
+    }
+
+    .center {
+      min-width: 0;
+      margin: 0;
+    }
+
+    footer {
+      min-width: 0;
+      margin: 40px 0 0;
+    }
+  }
+}
+
+.page-title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 48px;
+
+  &::before {
+    content: "c:\\weeklog>";
+    display: block;
+    color: var(--gray);
+    font-size: 12px;
+    line-height: 24px;
+  }
+
+  a {
+    color: var(--dark);
+  }
+}
+
+// ── 글자 ──
+// 도트 글꼴은 굵게 흉내 내면 획이 뭉개지므로, 강조는 밝기로 구분한다.
+body,
+.page,
+.popover {
+  :is(h1, h2, h3, h4, h5, h6, strong, b, th, a, button, input) {
+    font-family: inherit;
+    font-weight: 400;
+  }
+
+  :is(strong, b) {
+    color: #eafff0;
+  }
+
+  :is(p, li, tbody) {
+    line-height: $line-height;
+  }
+
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+
+  a.internal {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    line-height: inherit;
+  }
+
+  a:has(img),
+  .page-title a,
+  .breadcrumb-container a,
+  .recent-notes a:not(:hover, :focus-visible),
+  .section-ul a:not(:hover, :focus-visible),
+  .result-card,
+  .result-card *,
+  :is(h1, h2, h3, h4, h5, h6) > a[role="anchor"] {
+    text-decoration: none;
+  }
+
+  // 한글은 낱말 중간에서 줄이 끊기지 않게 한다.
+  :is(p, li, h1, h2, h3, h4, h5, h6) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--dark);
+  outline-offset: 3px;
+}
+
+.article-title {
+  margin: 0;
+  color: var(--dark);
+  font-size: 24px;
+  line-height: 36px;
+}
+
+article {
+  h1 {
+    font-size: 24px;
+    line-height: 36px;
+  }
+
+  h2 {
+    font-size: 20px;
+    line-height: 32px;
+  }
+
+  :is(h3, h4, h5, h6) {
+    font-size: 16px;
+    line-height: 32px;
+  }
+}
+
+.content-meta,
+.breadcrumb-container {
+  margin: 0 0 8px;
+  color: var(--gray);
+  font-size: 12px;
+  line-height: 24px;
+
+  :is(p, a, time) {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+}
+
+.content-meta {
+  margin: 4px 0 24px;
+}
+
+// ── 사진·동영상 ── 주사선은 사진 위에 덧그리는 것이라 사진 파일은 그대로다.
+.photo {
+  position: relative;
+  z-index: 2;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 24px auto;
+  border: 1px solid var(--lightgray);
+
+  img {
+    display: block;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    content-visibility: visible;
+  }
+
+  &::after {
+    @include scanlines(var(--scanline, 0.2));
+  }
+}
+
+video,
+audio,
+.external-embed.youtube,
+iframe.pdf {
+  border-radius: 0;
+}
+
+// ── 코드·인용·구분선 ──
+pre,
+code,
+figure[data-rehype-pretty-code-figure] > [data-rehype-pretty-code-title] {
+  border-radius: 0;
+  background-color: rgb(93 255 133 / 0.08);
+}
+
+blockquote,
+.callout {
+  border-radius: 0;
+}
+
+hr {
+  height: 0;
+  margin: 32px 0;
+  border-top: 2px dashed var(--lightgray);
+  background: none;
+}
+
+// 본문이 없는 화면(폴더·태그 목록 등)의 구분선도 같은 모양을 쓴다.
+#quartz-body .center > hr {
+  margin: 40px 0 24px;
+}
+
+// ── 글 아래: 태그와 최근 글 ──
+.page-footer > .tags {
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.tags .tag-link,
+a.internal.tag-link {
+  color: var(--gray);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.page-footer .recent-notes {
+  > h3 {
+    margin: 0 0 8px;
+    color: var(--gray);
+    font-size: 16px;
+    line-height: 32px;
+  }
+
+  > ul.recent-ul {
+    margin: 0;
+    padding: 0;
+  }
+
+  li.recent-li {
+    margin: 0;
+
+    .section {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .desc {
+      min-width: 0;
+    }
+
+    .desc > h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 36px;
+    }
+
+    .meta {
+      flex: none;
+      margin: 0;
+      color: var(--gray);
+      font-size: 12px;
+      opacity: 1;
+    }
+
+    // 휴대전화에서는 날짜를 제목 아래로 내린다.
+    @media (max-width: 600px) {
+      margin-bottom: 12px;
+
+      .section {
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .desc > h3 {
+        line-height: 28px;
+      }
+
+      .meta {
+        line-height: 20px;
+      }
+    }
+  }
+}
+
+.page-listing .section-ul {
+  padding: 0;
+
+  .section .meta {
+    color: var(--gray);
+    font-size: 12px;
+    opacity: 1;
+  }
+
+  .section .desc > h2 {
+    font-size: 16px;
+    line-height: 36px;
+  }
+}
+
+#quartz-body footer {
+  color: var(--gray);
+  font-size: 12px;
+  opacity: 1;
+
+  :is(p, a) {
+    margin: 0;
+    color: inherit;
+  }
+
+  ul {
+    display: none;
+  }
+}
+
+// ── 검색 ──
+.search {
+  > .search-button {
+    height: 44px;
+    border: 2px solid var(--lightgray);
+    border-radius: 0;
+
+    > p {
+      font-size: 14px;
+    }
+  }
+
+  // 뒤 화면을 흐리게 하는 대신 어둡게 한다.
+  > .search-container {
+    background-color: rgb(2 13 4 / 0.85);
+    backdrop-filter: none;
+
+    &::after {
+      @include scanlines($text-scanline);
+      position: fixed;
+    }
+
+    > .search-space {
+      > .search-prompt > input,
+      > .search-prompt > .search-layout,
+      > .search-preview {
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  }
+}
+
+.search .search-layout .highlight,
+.search .search-preview > .preview-container .highlight {
+  border-radius: 0;
+  background: rgb(93 255 133 / 0.3);
+  color: #eafff0;
+}
+
+.popover > .popover-inner {
+  border: 2px solid var(--lightgray);
+  border-radius: 0;
+  background-color: var(--light);
+  box-shadow: none;
+  font-family: inherit;
+}

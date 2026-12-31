@@ -1,3 +1,2 @@
-@use "./variables.scss" as *;
-
-// put your custom CSS here!
+// 블로그 전체에 입힐 테마. 테마를 바꿀 때는 아래 한 줄만 고친다.
+@use "./themes/crt";
