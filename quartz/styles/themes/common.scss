@@ -259,6 +259,17 @@ a.internal.tag-link {
   text-decoration: none;
 }
 
+// 댓글창(giscus). 창 안쪽의 색은 quartz/static/giscus/ 의 crt.css, lofi.css 에서 정한다.
+.page-footer > .giscus {
+  min-height: 372px; // 댓글창이 뒤늦게 나타날 때 아래 목록이 밀리지 않게 자리를 잡아 둔다.
+  margin: 0 0 40px;
+
+  // 바깥 화면과 밝기를 맞춰야 댓글창 배경이 투명하게 비친다.
+  > .giscus-frame {
+    color-scheme: inherit;
+  }
+}
+
 .page-footer .recent-notes {
   > h3 {
     margin: 0 0 8px;

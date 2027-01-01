@@ -10,3 +10,11 @@ theme: crt
 #   false = 약한 스위치. 그 글들은 적어 둔 테마를 그대로 지킨다.
 #   true  = 강한 스위치. 적어 둔 것을 무시하고 모든 글을 위의 테마로 보여 준다.
 force: false
+
+# 댓글 (giscus)
+#   https://giscus.app/ko 에서 확인한 값을 따옴표 안에 붙여 넣는다.
+#   둘 다 비워 두면 블로그 전체에서 댓글창이 나오지 않는다.
+#   글 하나만 끄려면 그 글의 속성에 comments: false 를 적는다.
+comments:
+  repoId: "R_kgDOWpcUvA" # R_ 로 시작
+  categoryId: "DIC_kwDOWpcUvM4DO4t_" # DIC_ 로 시작

@@ -3,7 +3,10 @@ import type { Element, Parent, Root } from "hast"
 import { h } from "preact"
 import type { VFile } from "vfile"
 import { parse } from "yaml"
+import type { QuartzComponent } from "./quartz/components/types"
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
+
+const settings = parse(readFileSync("weeklog.yaml", "utf8")) ?? {}
 
 // ── 테마 ──────────────────────────────────────
 // 블로그 전체 설정은 weeklog.yaml, 글별 지정은 글 맨 위 속성의 `theme: lofi`.
@@ -19,7 +22,6 @@ function toTheme(value: unknown): Theme | undefined {
 }
 
 function loadSwitch(): { theme: Theme; force: boolean } {
-  const settings = parse(readFileSync("weeklog.yaml", "utf8")) ?? {}
   const theme = toTheme(settings.theme)
   if (!theme) {
     throw new Error(`weeklog.yaml 의 theme 은 crt 나 lofi 여야 합니다. 지금 값: ${settings.theme}`)
@@ -74,7 +76,85 @@ function wrapPhotos(parent: Parent, scanline: number): void {
   })
 }
 
+// ── 댓글 ──────────────────────────────────────
+// giscus 를 쓴다. 두 ID 는 weeklog.yaml 에, 댓글창 색은 quartz/static/giscus/<테마>.css 에 있다.
+// 글에만 나오고, 글 맨 위 속성에 `comments: false` 를 적은 글에는 나오지 않는다.
+
+const REPO = "noizer45910/weeklog"
+const CATEGORY = "Announcements"
+
+function loadCommentIds(): { repoId: string; categoryId: string } | undefined {
+  const repoId = String(settings.comments?.repoId ?? "").trim()
+  const categoryId = String(settings.comments?.categoryId ?? "").trim()
+  if (repoId === "" && categoryId === "") return undefined
+  if (!repoId.startsWith("R_")) {
+    throw new Error(`weeklog.yaml 의 repoId 는 R_ 로 시작해야 합니다. 지금 값: "${repoId}"`)
+  }
+  if (!categoryId.startsWith("DIC_")) {
+    throw new Error(
+      `weeklog.yaml 의 categoryId 는 DIC_ 로 시작해야 합니다. 지금 값: "${categoryId}"`,
+    )
+  }
+  return { repoId, categoryId }
+}
+
+const commentIds = loadCommentIds()
+
 const config = await loadQuartzConfig()
+const siteUrl = `https://${config.configuration.baseUrl}`
+
+/** 첫 화면·폴더 목록·태그 목록·404 가 아닌, 직접 쓴 글인지 */
+function isPost({ slug = "", filePath = "" }: { slug?: string; filePath?: string }): boolean {
+  return filePath.endsWith(".md") && !/(^|\/)index$/.test(slug) && !slug.startsWith("tags/")
+}
+
+/**
+ * 댓글창 색 파일의 주소.
+ * giscus.app 은 내 PC 의 파일을 읽지 못하므로, 미리보기에서는 주소 대신 파일 내용을 넘긴다.
+ */
+function commentStyle(theme: Theme, preview: boolean): string {
+  if (!preview) return `${siteUrl}/static/giscus/${theme}.css`
+  const css = readFileSync(`quartz/static/giscus/${theme}.css`)
+  return `data:text/css;base64,${css.toString("base64")}`
+}
+
+const Comments: QuartzComponent = ({ ctx, fileData }) => {
+  const { slug, frontmatter } = fileData
+  const hidden = String(frontmatter?.comments).trim().toLowerCase() === "false"
+  if (!commentIds || hidden || !isPost(fileData)) return null
+  return h("div", {
+    id: "giscus",
+    class: "giscus",
+    "data-repo": REPO,
+    "data-repo-id": commentIds.repoId,
+    "data-category": CATEGORY,
+    "data-category-id": commentIds.categoryId,
+    // 글의 주소(파일 이름)로 댓글을 찾는다. 미리보기와 공개 주소가 같은 댓글을 보여 준다.
+    "data-mapping": "specific",
+    "data-term": slug,
+    "data-strict": "1",
+    "data-reactions-enabled": "1",
+    "data-emit-metadata": "0",
+    "data-input-position": "bottom",
+    "data-theme": commentStyle(themeOf(frontmatter?.theme), ctx.argv.serve),
+    "data-lang": "ko",
+    "data-loading": "lazy",
+  })
+}
+
+// 페이지를 옮길 때마다 그 글의 댓글창을 새로 붙인다.
+Comments.afterDOMLoaded = `
+document.addEventListener("nav", () => {
+  const box = document.querySelector(".giscus")
+  if (!box) return
+  const script = document.createElement("script")
+  script.src = "https://giscus.app/client.js"
+  script.async = true
+  script.crossOrigin = "anonymous"
+  Object.assign(script.dataset, box.dataset)
+  box.replaceChildren(script)
+})
+`
 
 config.plugins.transformers.push({
   name: "Weeklog",
@@ -92,9 +172,17 @@ config.plugins.transformers.push({
   externalResources: () => ({
     additionalHead: [
       (page) => h("meta", { name: "weeklog-theme", content: themeOf(page.frontmatter?.theme) }),
+      // GitHub 의 댓글 모음에 적히는 원문 주소. 미리보기에서 달아도 공개 주소가 적힌다.
+      (page) =>
+        h("meta", { name: "giscus:backlink", content: encodeURI(`${siteUrl}/${page.slug}`) }),
     ],
   }),
 })
 
 export default config
-export const layout = await loadQuartzLayout()
+
+// 글 아래 순서: 태그 → 댓글 → 최근 글
+const { afterBody = [] } = (await loadQuartzLayout()).defaults
+export const layout = await loadQuartzLayout({
+  defaults: { afterBody: [...afterBody.slice(0, -1), Comments, ...afterBody.slice(-1)] },
+})

@@ -1,0 +1,113 @@
+/* 녹색 CRT 테마의 댓글창 색 (giscus.app 의 창 안쪽에 적용된다) */
+
+/* ── 글꼴 ── */
+@font-face {
+  font-family: "Galmuri11";
+  src: url("https://noizer45910.github.io/weeklog/static/fonts/Galmuri11.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+main {
+  font-family: "Galmuri11", monospace;
+  padding: 0 1px; /* 창 가장자리에서 테두리가 잘리지 않게 한다 */
+
+  /* ── 글자 ── */
+  --color-fg-default: #5dff85; /* 댓글 본문, 이름 (글 본문과 같은 색) */
+  --color-fg-muted: #3fc463; /* 날짜, 안내 문구 */
+  --color-fg-subtle: #3fc463;
+  --color-accent-fg: #8dffab; /* 링크, 고른 항목 */
+
+  /* ── 배경 ── */
+  --color-canvas-default: #020d04; /* 댓글 칸 */
+  --color-canvas-subtle: #06200c; /* 탭 줄, 답글 입력 줄 */
+  --color-canvas-inset: #04150a; /* 입력칸, 답글 */
+  --color-canvas-overlay: #06200c; /* 반응 고르는 창 */
+  --color-neutral-muted: rgb(93 255 133 / 0.12);
+
+  /* ── 테두리 ── */
+  --color-border-default: #2a7a40;
+  --color-border-muted: #2a7a40;
+  --color-accent-emphasis: #5dff85;
+  --color-accent-muted: #3fc463;
+  --color-accent-subtle: rgb(93 255 133 / 0.15);
+
+  /* ── 버튼 ── */
+  --color-btn-text: #5dff85;
+  --color-btn-bg: transparent;
+  --color-btn-border: #2a7a40;
+  --color-btn-hover-bg: #0b3216;
+  --color-btn-hover-border: #5dff85;
+  --color-btn-active-bg: #0b3216;
+  --color-btn-active-border: #5dff85;
+  --color-btn-primary-text: #020d04; /* 로그인, 댓글 등록 */
+  --color-btn-primary-bg: #5dff85;
+  --color-btn-primary-border: #5dff85;
+  --color-btn-primary-hover-bg: #a6ffbb;
+  --color-btn-primary-hover-border: #a6ffbb;
+  --color-btn-primary-selected-bg: #a6ffbb;
+  --color-btn-primary-disabled-text: #3fc463;
+  --color-btn-primary-disabled-bg: #06200c;
+  --color-btn-primary-disabled-border: #2a7a40;
+  --color-segmented-control-bg: transparent;
+  --color-segmented-control-button-bg: #0b3216;
+  --color-segmented-control-button-selected-border: #2a7a40;
+  --color-action-list-item-default-hover-bg: #0b3216;
+  --color-social-reaction-bg-hover: #0b3216;
+  --color-social-reaction-bg-reacted-hover: #0b3216;
+
+  /* ── 알림 ── */
+  --color-success-fg: #5dff85;
+  --color-attention-fg: #ffd75d;
+  --color-attention-muted: #ffd75d;
+  --color-attention-subtle: rgb(255 215 93 / 0.12);
+  --color-danger-fg: #ff8f7a;
+  --color-danger-muted: #ff8f7a;
+  --color-danger-subtle: rgb(255 143 122 / 0.12);
+
+  /* 그림자 없음 */
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-selected-shadow: 0 0 transparent;
+}
+
+/* 모서리는 모두 각지게 */
+main,
+main * {
+  border-radius: 0 !important;
+}
+
+/* 도트 글꼴은 굵게 흉내 내면 획이 뭉개지므로, 강조는 밝기로 구분한다. */
+main * {
+  font-weight: 400 !important;
+}
+
+main .markdown strong {
+  color: #a6ffbb;
+}
+
+/* 좁은 화면에서 정렬 버튼이 잘리지 않게 다음 줄로 내린다. */
+main .gsc-header {
+  flex-wrap: wrap;
+}
+
+/* 입력칸의 안내 문구 */
+main textarea::placeholder {
+  color: #3fc463;
+  opacity: 1;
+}
+
+main code,
+main pre {
+  font-family: inherit;
+}
+
+/* 불러오는 동안 나오는 GitHub 그림은 감춘다. */
+main .gsc-loading-image {
+  display: none;
+}

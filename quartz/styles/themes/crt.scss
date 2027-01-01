@@ -6,6 +6,8 @@
 // ── 조절하는 값 ──────────────────────────────
 $text-size: 16px; // 본문 글자 크기
 $line-height: 32px; // 본문 줄 간격
+$title-color: #5dff85; // 블로그 이름, 글 제목, 목록의 제목 (본문은 #5dff85, 더 밝게 하려면 #a6ffbb)
+$strong-color: #a6ffbb; // 본문에서 강조한 글자
 $text-scanline: 10%; // 글자를 포함한 화면 전체의 주사선 진하기 (사진 제외)
 $scan-gap: 2px; // 주사선 사이의 밝은 줄
 $scan-line: 2px; // 주사선 굵기
@@ -36,6 +38,8 @@ $scan-line: 2px; // 주사선 굵기
 html:has(meta[name="weeklog-theme"][content="crt"]) {
   color-scheme: dark;
 
+  --dark: #{$title-color};
+
   --w-font: "Galmuri11", monospace;
   --w-title-font: "Galmuri11", monospace;
   --w-title-weight: 400;
@@ -52,7 +56,7 @@ html:has(meta[name="weeklog-theme"][content="crt"]) {
   --w-h3-size: 16px;
   --w-list-size: 16px;
   // 도트 글꼴은 굵게 흉내 내면 획이 뭉개지므로, 강조는 밝기로 구분한다.
-  --w-strong: #eafff0;
+  --w-strong: #{$strong-color};
   --w-strong-weight: 400;
   --w-box-border: 2px solid var(--lightgray);
   --w-box-padding: clamp(18px, 6vw, 60px);
@@ -79,6 +83,11 @@ html:has(meta[name="weeklog-theme"][content="crt"]) {
 
   .photo::after {
     @include scanlines(var(--scanline, 0.2));
+  }
+
+  // 목록의 제목은 링크색 대신 제목색으로
+  :is(.recent-notes, .section-ul) .desc > h3 > a:not(:hover) {
+    color: var(--dark);
   }
 
   // 도스 화면 흉내
